@@ -68,6 +68,15 @@ class Engine {
   void SetMessageScheduler(DartEngine_MessageScheduler scheduler,
                            Dart_Isolate isolate);
 
+  // Sets the isolate-group creation callback forwarded to Dart_Initialize.
+  //
+  // Only takes effect if set before the first isolate is created (see
+  // first_isolate_started()) - Dart_Initialize only runs once.
+  void SetCreateGroupCallback(Dart_IsolateGroupCreateCallback callback);
+
+  // Whether Dart_Initialize has already run (first isolate created).
+  bool first_isolate_started() const { return first_isolate_started_; }
+
   // Initializes embedder and partially initializes Dart VM.
   //
   // Full initialization happens only when the user starts the first isolate, as
@@ -129,6 +138,10 @@ class Engine {
 
   // Default scheduler.
   DartEngine_MessageScheduler default_scheduler_;
+
+  // Forwarded to Dart_InitializeParams.create_group. Null by default (no
+  // isolate-group creation support, today's original behavior).
+  Dart_IsolateGroupCreateCallback create_group_callback_ = nullptr;
 
   // Callback to notify about Dart_HandleMessage errors.
   DartEngine_HandleMessageErrorCallback handle_message_error_callback_;

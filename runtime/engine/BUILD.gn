@@ -17,6 +17,7 @@ source_set("engine_jit_set") {
     "dart_engine_impl.cc",
     "engine.cc",
     "engine.h",
+    "reload_service.cc",
   ]
 
   configs += [

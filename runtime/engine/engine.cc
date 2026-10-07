@@ -95,12 +95,13 @@ DartEngine_SnapshotData Engine::AotFromFile(const char* path, char** error) {
 }
 
 namespace {
-Dart_InitializeParams CreateInitializeParams() {
+Dart_InitializeParams CreateInitializeParams(
+    Dart_IsolateGroupCreateCallback create_group) {
   Dart_InitializeParams params;
   memset(&params, 0, sizeof(params));
   params.version = DART_INITIALIZE_PARAMS_CURRENT_VERSION;
   params.shutdown_isolate = nullptr;
-  params.create_group = nullptr;
+  params.create_group = create_group;
   return params;
 }
 }  // namespace
@@ -152,7 +153,8 @@ Dart_Isolate Engine::StartIsolate(DartEngine_SnapshotData snapshot,
     // here.
     MutexLocker ml(&engine_lifecycle_);
     if (!first_isolate_started_) {
-      Dart_InitializeParams initialize_params = CreateInitializeParams();
+      Dart_InitializeParams initialize_params =
+          CreateInitializeParams(create_group_callback_);
 
       if (Dart_IsPrecompiledRuntime()) {
         initialize_params.vm_snapshot_data = snapshot.vm_snapshot_data;
@@ -243,6 +245,11 @@ Dart_Isolate Engine::StartIsolate(DartEngine_SnapshotData snapshot,
 
 void Engine::MessageNotifyCallback(Dart_Isolate isolate) {
   Engine::instance()->NotifyMessage(isolate);
+}
+
+void Engine::SetCreateGroupCallback(Dart_IsolateGroupCreateCallback callback) {
+  MutexLocker ml(&engine_lifecycle_);
+  create_group_callback_ = callback;
 }
 
 void Engine::Shutdown() {

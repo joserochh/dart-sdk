@@ -189,4 +189,53 @@ DART_EXPORT DartEngine_SnapshotData DartEngine_KernelFromFile(const char* path,
 DART_EXPORT DartEngine_SnapshotData
 DartEngine_AotSnapshotFromFile(const char* path, char** error);
 
+/**
+ * Sets the isolate-group creation callback forwarded to Dart_Initialize.
+ *
+ * Only takes effect if called before the first isolate is created (see
+ * \ref DartEngine_IsVmInitialized) - Dart_Initialize runs exactly once, at
+ * first-isolate-creation time, using whatever callback is set then.
+ *
+ * Null (the default) means the embedded VM supports no isolate-group
+ * creation at all - e.g. no vm-service/kernel-service isolate can ever be
+ * started, which is today's original behavior.
+ */
+DART_EXPORT void DartEngine_SetCreateGroupCallback(
+    Dart_IsolateGroupCreateCallback callback);
+
+/**
+ * Returns true once the Dart VM has been initialized (the first isolate has
+ * been created) - after this point, \ref DartEngine_SetCreateGroupCallback
+ * has no effect.
+ */
+DART_EXPORT bool DartEngine_IsVmInitialized();
+
+/**
+ * Enables opt-in, VM-service-based state-preserving reload support
+ * ("Approach C" - see DART_SIMICS_ARCHITECTURE.md in the dart-simics
+ * project). Boots a vm-service isolate (no HTTP networking) and a
+ * background message-pump thread, and arranges for every isolate created
+ * afterward to be reachable via Dart_InvokeVMServiceMethod's
+ * "reloadSources" RPC.
+ *
+ * Must be called before the first isolate is created (see
+ * \ref DartEngine_IsVmInitialized) - returns false and sets *error
+ * otherwise. Idempotent if called more than once successfully.
+ *
+ * Off by default: without calling this, the engine behaves exactly as
+ * before (no vm-service, no background thread, no isolate-group support).
+ *
+ * \param[out] error Set to NULL on success. Otherwise set to a description
+ *    of the error. The caller is responsible for freeing the error string.
+ *
+ * \return true on success, false otherwise.
+ */
+DART_EXPORT bool DartEngine_EnableReloadService(char** error);
+
+/**
+ * Returns whether \ref DartEngine_EnableReloadService has been called
+ * successfully.
+ */
+DART_EXPORT bool DartEngine_IsReloadServiceEnabled();
+
 #endif  // RUNTIME_ENGINE_INCLUDE_DART_ENGINE_H_

@@ -76,5 +76,14 @@ DART_EXPORT Dart_Handle DartEngine_DrainMicrotasksQueue() {
   return Engine::instance()->DrainMicrotasksQueue();
 }
 
+DART_EXPORT void DartEngine_SetCreateGroupCallback(
+    Dart_IsolateGroupCreateCallback callback) {
+  Engine::instance()->SetCreateGroupCallback(callback);
+}
+
+DART_EXPORT bool DartEngine_IsVmInitialized() {
+  return Engine::instance()->first_isolate_started();
+}
+
 }  // namespace engine
 }  // namespace dart
