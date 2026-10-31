@@ -51,6 +51,10 @@ DART_EXPORT void DartEngine_ReleaseIsolate() {
   Engine::instance()->UnlockIsolate(current);
 }
 
+DART_EXPORT void DartEngine_ShutdownIsolate(Dart_Isolate isolate) {
+  Engine::instance()->ShutdownIsolate(isolate);
+}
+
 DART_EXPORT void DartEngine_SetHandleMessageErrorCallback(
     DartEngine_HandleMessageErrorCallback handle_message_error_callback) {
   Engine::instance()->SetHandleMessageErrorCallback(

@@ -44,6 +44,10 @@ class Engine {
   // Releases the lock obtained by LockIsolate.
   void UnlockIsolate(Dart_Isolate isolate);
 
+  // Shuts down one isolate and forgets it. The isolate must not be entered
+  // on any thread; blocks until its lock is available.
+  void ShutdownIsolate(Dart_Isolate isolate);
+
   // Called by Dart VM via Engine::MessageNotifyCallback.
   //
   // Calls isolate-specific message scheduler (if any), default message

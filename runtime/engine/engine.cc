@@ -4,6 +4,7 @@
 
 #include "engine/engine.h"
 #include <errno.h>
+#include <algorithm>
 #include <memory>
 #include "bin/dartutils.h"
 #include "include/dart_api.h"
@@ -329,6 +330,29 @@ void Engine::LockIsolate(Dart_Isolate isolate) {
 
 void Engine::UnlockIsolate(Dart_Isolate isolate) {
   DataForIsolate(isolate)->mutex.Unlock();
+}
+
+void Engine::ShutdownIsolate(Dart_Isolate isolate) {
+  std::shared_ptr<Engine::IsolateData> isolate_data = DataForIsolate(isolate);
+  isolate_data->mutex.Lock();
+  Dart_EnterIsolate(isolate);
+  Dart_SetMessageNotifyCallback(nullptr);
+  if (isolate_data->isolate_library != nullptr) {
+    Dart_DeletePersistentHandle(isolate_data->isolate_library);
+  }
+  if (isolate_data->drain_microtasks_function_name != nullptr) {
+    Dart_DeletePersistentHandle(isolate_data->drain_microtasks_function_name);
+  }
+  Dart_ShutdownIsolate();
+  isolate_data->mutex.Unlock();
+
+  MutexLocker ml(&engine_state_);
+  // The data block may outlive this erase through shared_ptr copies held by
+  // threads still inside LockIsolate/UnlockIsolate; the map entry itself
+  // must go so a new isolate at this address starts with a fresh lock.
+  isolate_data_.erase(isolate);
+  isolates_.erase(std::remove(isolates_.begin(), isolates_.end(), isolate),
+                  isolates_.end());
 }
 
 void Engine::NotifyMessage(Dart_Isolate isolate) {

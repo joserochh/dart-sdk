@@ -94,6 +94,20 @@ DART_EXPORT void DartEngine_AcquireIsolate(Dart_Isolate isolate);
 DART_EXPORT void DartEngine_ReleaseIsolate();
 
 /**
+ * Shuts down a single isolate created by \ref DartEngine_CreateIsolate and
+ * releases the engine's bookkeeping for it.
+ *
+ * This is the only safe way to shut down such an isolate: calling
+ * `Dart_ShutdownIsolate` directly leaves the engine's per-isolate lock held
+ * forever, and a later isolate allocated at the same address then blocks in
+ * \ref DartEngine_AcquireIsolate.
+ *
+ * The isolate must not be entered on any thread when this is called. The
+ * call blocks until the isolate is available.
+ */
+DART_EXPORT void DartEngine_ShutdownIsolate(Dart_Isolate isolate);
+
+/**
  * A callback invoked when there's an error handling isolate message.
  *
  * \param error Dart error happened during handling a message.
